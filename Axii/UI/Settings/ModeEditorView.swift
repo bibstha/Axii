@@ -219,6 +219,7 @@ extension ProcessingStep {
         case .llmTransform(let cfg):
             if let label = cfg.label { return "AI Transform → \(label)" }
             return "AI Transform"
+        case .glossary: return "Glossary"
         }
     }
 }

@@ -1,0 +1,97 @@
+#!/bin/bash
+#
+# axii-glossary — switch the active project glossary used by Axii's
+# offline find-and-replace processing step.
+#
+# Layout (all under $AXII_GLOSSARY_DIR, default ~/.config/axii):
+#   active                  one line: active project name (blank = off)
+#   glossaries/<name>.json  one glossary per project
+#
+# Glossary file format:
+#   { "terms": [ { "canonical": "enclave", "aliases": ["on game", "enclay"] } ] }
+#
+set -euo pipefail
+
+DIR="${AXII_GLOSSARY_DIR:-$HOME/.config/axii}"
+GLOSSARIES="$DIR/glossaries"
+ACTIVE="$DIR/active"
+
+usage() {
+    cat <<EOF
+axii-glossary — manage Axii project glossaries ($DIR)
+
+Usage:
+  axii-glossary use <project>    set the active glossary
+  axii-glossary none            clear the active glossary (correction off)
+  axii-glossary list            list glossaries (* = active)
+  axii-glossary edit <project>  open <project>.json in \$EDITOR (creates a skeleton)
+  axii-glossary status          show the active project
+EOF
+}
+
+ensure_dirs() { mkdir -p "$GLOSSARIES"; }
+
+cmd_use() {
+    [ $# -ge 1 ] || { echo "error: 'use' needs a project name" >&2; exit 1; }
+    ensure_dirs
+    if [ ! -f "$GLOSSARIES/$1.json" ]; then
+        echo "warning: $GLOSSARIES/$1.json does not exist yet (run: axii-glossary edit $1)" >&2
+    fi
+    printf '%s\n' "$1" > "$ACTIVE"
+    echo "active glossary: $1"
+}
+
+cmd_none() {
+    ensure_dirs
+    : > "$ACTIVE"
+    echo "active glossary: (none)"
+}
+
+cmd_list() {
+    ensure_dirs
+    local active=""
+    [ -f "$ACTIVE" ] && active="$(tr -d '[:space:]' < "$ACTIVE")"
+    local found=0
+    for f in "$GLOSSARIES"/*.json; do
+        [ -e "$f" ] || continue
+        found=1
+        local name; name="$(basename "$f" .json)"
+        if [ "$name" = "$active" ]; then echo "* $name"; else echo "  $name"; fi
+    done
+    [ "$found" -eq 1 ] || echo "(no glossaries in $GLOSSARIES)"
+}
+
+cmd_edit() {
+    [ $# -ge 1 ] || { echo "error: 'edit' needs a project name" >&2; exit 1; }
+    ensure_dirs
+    local f="$GLOSSARIES/$1.json"
+    if [ ! -f "$f" ]; then
+        cat > "$f" <<'EOF'
+{
+  "terms": [
+    { "canonical": "enclave", "aliases": ["on game", "enclay"] }
+  ]
+}
+EOF
+        echo "created $f"
+    fi
+    "${EDITOR:-vi}" "$f"
+}
+
+cmd_status() {
+    if [ -f "$ACTIVE" ] && [ -n "$(tr -d '[:space:]' < "$ACTIVE")" ]; then
+        echo "active glossary: $(tr -d '[:space:]' < "$ACTIVE")"
+    else
+        echo "active glossary: (none)"
+    fi
+}
+
+case "${1:-}" in
+    use)    shift; cmd_use "$@" ;;
+    none)   cmd_none ;;
+    list)   cmd_list ;;
+    edit)   shift; cmd_edit "$@" ;;
+    status) cmd_status ;;
+    ""|-h|--help|help) usage ;;
+    *) echo "error: unknown command '$1'" >&2; usage; exit 1 ;;
+esac

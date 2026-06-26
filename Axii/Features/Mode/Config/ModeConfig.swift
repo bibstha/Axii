@@ -84,6 +84,12 @@ enum ProcessingStep: Codable {
     case diarize(DiarizeConfig)
     case segmentMerge(SegmentMergeConfig)
     case llmTransform(LLMTransformConfig)
+    case glossary(GlossaryConfig)
+}
+
+struct GlossaryConfig: Codable {
+    /// Directory holding `active` + `glossaries/`. nil = ~/.config/axii.
+    var directory: String? = nil
 }
 
 struct DiarizeConfig: Codable {

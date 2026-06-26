@@ -73,6 +73,9 @@ final class PipelineRunner {
                 llmService: llm,
                 templateResolver: templateResolver
             )
+
+        case .glossary(let config):
+            return GlossaryStepExecutor(config: config)
         }
     }
 }
