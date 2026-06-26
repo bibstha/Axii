@@ -75,6 +75,23 @@ struct ModeEditorProcessing: View {
             .font(.caption)
         case .llmTransform(let llmConfig):
             llmConfigView(index: index, llmConfig: llmConfig)
+        case .glossary(let glossaryConfig):
+            glossaryConfigView(glossaryConfig: glossaryConfig)
+        }
+    }
+
+    // MARK: - Glossary Config
+
+    @ViewBuilder
+    private func glossaryConfigView(glossaryConfig: GlossaryConfig) -> some View {
+        let dir = (glossaryConfig.directory?.isEmpty == false ? glossaryConfig.directory! : "~/.config/axii")
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Replaces known mistranscriptions with your project terms (offline, deterministic).")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text("Active project & word lists are managed in \(dir) — use the `axii-glossary` CLI.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -250,6 +267,11 @@ struct ModeEditorProcessing: View {
 
             Button("AI Transform") {
                 config.processing.append(.llmTransform(LLMTransformConfig()))
+                onSave()
+            }
+
+            Button("Glossary (Find & Replace)") {
+                config.processing.append(.glossary(GlossaryConfig()))
                 onSave()
             }
         } label: {

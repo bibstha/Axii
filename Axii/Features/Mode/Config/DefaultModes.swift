@@ -24,7 +24,7 @@ enum DefaultModes {
             hotkey: .default,
             audioCapture: .simple(SimpleCaptureConfig(devicePreference: .lastUsed)),
             transcription: .batch(BatchTranscriptionConfig()),
-            processing: [],
+            processing: [.glossary(GlossaryConfig())],
             outputs: [
                 .pasteAtCursor(PasteConfig()),
                 .history(HistoryConfig(saveAudio: true)),

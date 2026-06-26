@@ -158,4 +158,37 @@ final class LLMTransformStepExecutor: PipelineStepExecutor {
         logger.info("LLMTransform: produced \(response.count) chars\(labelInfo)")
     }
 }
+
+// MARK: - Glossary
+
+/// Deterministic offline find-and-replace against the active project glossary.
+/// Loads `<dir>/active` + `<dir>/glossaries/<active>.json` and rewrites known
+/// mistranscriptions to their canonical terms. Any failure (no active project,
+/// missing/malformed file) is a silent no-op — it never blocks dictation.
+final class GlossaryStepExecutor: PipelineStepExecutor {
+    private let config: GlossaryConfig
+
+    init(config: GlossaryConfig) {
+        self.config = config
+    }
+
+    func execute(context: inout PipelineContext) async throws {
+        let store: GlossaryStore
+        if let dir = config.directory, !dir.isEmpty {
+            let expanded = (dir as NSString).expandingTildeInPath
+            store = GlossaryStore(baseDirectory: URL(fileURLWithPath: expanded, isDirectory: true))
+        } else {
+            store = GlossaryStore()
+        }
+
+        let glossary = store.loadActiveGlossary()
+        guard !glossary.terms.isEmpty else {
+            logger.info("Glossary: no active glossary, passthrough")
+            return
+        }
+
+        context.text = GlossaryReplacer.apply(context.text, glossary: glossary)
+        logger.info("Glossary: applied \(glossary.terms.count) term(s)")
+    }
+}
 #endif

@@ -406,8 +406,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/FluidInference/FluidAudio";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = exactVersion;
+				version = 0.13.2;
 			};
 		};
 		4EADEEA62F19A6A500D0B62B /* XCRemoteSwiftPackageReference "aws-sdk-swift" */ = {
